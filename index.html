@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#062a2a" />
+<title>PHYSIORehab Center · GBP Auto-Pilot</title>
+<style>
+  :root{
+    --bg:#041d1f; --bg2:#06292b; --card:#0a3436; --card2:#0d3f41; --line:#145154;
+    --text:#e6f4f1; --muted:#8fb5ae; --em:#10b981; --em2:#34d399; --teal:#14b8a6;
+    --amber:#f59e0b; --red:#f87171; --blue:#60a5fa; --radius:14px;
+    --shadow:0 6px 24px rgba(0,0,0,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--em2)}
+  .hidden{display:none!important}
+
+  /* Lock screen */
+  #lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(1200px 600px at 20% -10%,#0f4d48 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#064e3b 0%,transparent 55%),var(--bg)}
+  .lock-card{width:100%;max-width:380px;background:rgba(10,52,54,.85);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow);text-align:center}
+  .logo{width:56px;height:56px;border-radius:16px;margin:0 auto 12px;display:grid;place-items:center;font-weight:800;font-size:20px;
+    background:linear-gradient(135deg,var(--teal),var(--em));color:#022c22}
+  .lock-card h1{font-size:20px;margin:0 0 4px}
+  .lock-card p{color:var(--muted);margin:0 0 20px;font-size:14px}
+  .pin{width:100%;text-align:center;letter-spacing:.4em;font-size:22px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);outline:none}
+  .pin:focus{border-color:var(--em)}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:rgba(4,29,31,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .hwrap{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .brand .logo{width:38px;height:38px;border-radius:11px;font-size:14px;margin:0}
+  .brand b{display:block;font-size:15px;line-height:1.2}
+  .brand small{color:var(--muted);font-size:12px}
+  .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .seg button{border:0;background:none;padding:7px 12px;border-radius:9px;white-space:nowrap;color:var(--muted);cursor:pointer;font-size:13.5px}
+  .seg button.on{background:var(--em);color:#022c22;font-weight:600}
+  .modepill{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-size:13px;cursor:pointer;user-select:none}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+  .modepill.live .dot{background:var(--em);box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+
+  /* Tabs */
+  nav.tabs{max-width:1180px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs button{border:1px solid transparent;background:none;color:var(--muted);padding:8px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  nav.tabs button.on{color:var(--text);background:var(--card);border-color:var(--line)}
+  .bottom-nav{display:none}
+  @media (max-width:720px){
+    nav.tabs{display:none}
+    .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(6,41,43,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    .bottom-nav button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer}
+    .bottom-nav button span{font-size:19px;line-height:1}
+    .bottom-nav button.on{color:var(--em2)}
+  }
+
+  main{max-width:1180px;margin:0 auto;padding:16px}
+  .banner{border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.08);color:#fde7b0;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+  .banner.live{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08);color:#bdf5dd}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:980px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}
+  @media (max-width:720px){.g2{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .stat b{font-size:28px;display:block;line-height:1.1}
+  .stat span{color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .spacer{flex:1}
+
+  .btn{border:1px solid var(--line);background:var(--card2);padding:9px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;transition:.15s}
+  .btn:hover{border-color:var(--teal)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.pri{background:linear-gradient(135deg,var(--em),var(--teal));color:#022c22;border:0;font-weight:600}
+  .btn.wa{background:#128c4a;border-color:#128c4a;color:#fff}
+  .btn.ghost{background:none}
+  .btn.danger{color:var(--red)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+
+  label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+  input.t,select.t,textarea.t{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+  input.t:focus,select.t:focus,textarea.t:focus{border-color:var(--em)}
+  textarea.t{min-height:110px;resize:vertical;line-height:1.5}
+
+  .switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;padding:6px 0}
+  .switch input{display:none}
+  .switch i{width:42px;height:24px;border-radius:99px;background:#24494b;position:relative;flex:none;transition:.2s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfe6e1;transition:.2s}
+  .switch input:checked+i{background:var(--em)}
+  .switch input:checked+i::after{left:21px;background:#fff}
+
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;font-size:12.5px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;user-select:none}
+  .chip.on{background:rgba(16,185,129,.18);border-color:var(--em);color:#c9f7e5}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+  .tag.warn{color:#fde68a;border-color:rgba(245,158,11,.45)} .tag.ok{color:#a7f3d0;border-color:rgba(16,185,129,.45)} .tag.bad{color:#fecaca;border-color:rgba(248,113,113,.45)}
+
+  .review{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:14px;margin-top:12px}
+  .review.low{border-left:3px solid var(--amber)}
+  .stars{color:#fbbf24;letter-spacing:1px}
+  .stars .off{color:#35585a}
+  .rtext{margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
+  .replied{margin-top:8px;padding:10px;border-radius:10px;background:rgba(16,185,129,.07);border:1px dashed rgba(16,185,129,.35);font-size:13.5px;white-space:pre-wrap}
+
+  .gpost{background:#fff;color:#202124;border-radius:12px;padding:16px;font-family:Roboto,Arial,sans-serif}
+  .gpost .gh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .gpost .gh .logo{width:36px;height:36px;font-size:12px;margin:0;border-radius:50%}
+  .gpost .gt{font-weight:600;font-size:16px;margin:0 0 6px}
+  .gpost .gs{white-space:pre-wrap;font-size:14px;line-height:1.55}
+  .gpost .gcta{margin-top:12px;display:inline-block;color:#1a73e8;font-weight:600;font-size:14px}
+  .gpost .gev{background:#e8f0fe;color:#174ea6;border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:8px;display:inline-block}
+
+  .list{list-style:none;margin:0;padding:0}
+  .list li{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;display:flex;gap:10px}
+  .list li:last-child{border-bottom:0}
+  .list time{color:var(--muted);font-size:12px;white-space:nowrap;min-width:92px}
+  .check li{align-items:flex-start}
+  .check input{margin-top:3px;accent-color:var(--em);width:17px;height:17px;flex:none}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+  .kv span:nth-child(odd){color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:24px 10px;font-size:14px}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;background:#0f3f3c;border:1px solid var(--em);color:#e6fff6;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);transition:.25s;max-width:92vw;font-size:14px;pointer-events:none}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:var(--red);background:#3f1717}
+  .res-block{margin-top:12px}
+  .res-block h4{margin:12px 0 6px;font-size:14px}
+  .res-item{padding:8px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);margin-bottom:6px;font-size:13.5px}
+  .count{font-size:12px;color:var(--muted)}
+  .count.over{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- ===================== LOCK SCREEN ===================== -->
+<div id="lock">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="logo">PR</div>
+    <h1>PHYSIORehab Center</h1>
+    <p>GBP AI Auto-Pilot · Private dashboard</p>
+    <input class="pin" id="pinInput" type="password" inputmode="numeric" placeholder="••••••" aria-label="Dashboard PIN" required />
+    <button class="btn pri" style="width:100%;justify-content:center;margin-top:14px;padding:12px" type="submit" id="unlockBtn">Unlock</button>
+    <p id="lockErr" style="color:var(--red);margin:12px 0 0;min-height:20px"></p>
+  </form>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app" class="hidden">
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo">PR</div>
+      <div><b>PHYSIORehab Center</b><small>GBP AI Auto-Pilot · Dr. Shoaib Rana</small></div>
+    </div>
+    <div class="seg" id="branchSeg">
+      <button data-b="all" class="on">All Branches</button>
+      <button data-b="pillokhri">Pillokhri Road</button>
+      <button data-b="pallavpuram">Pallavpuram</button>
+      <button data-b="saket">Saket</button>
+    </div>
+    <div class="modepill" id="modePill" title="Switch Sandbox / Live">
+      <span class="dot"></span><span id="modeLabel">Sandbox</span>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="reviews">Reviews <span class="tag warn" id="pendBadge1">0</span></button>
+    <button data-tab="posts">AI Posts</button>
+    <button data-tab="seo">SEO Tools</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <div class="banner" id="modeBanner"></div>
+
+  <!-- ===== OVERVIEW ===== -->
+  <section data-panel="overview">
+    <div class="grid g4">
+      <div class="card stat"><b id="stPending">–</b><span>Pending approval</span></div>
+      <div class="card stat"><b id="stUnanswered">–</b><span>Unanswered reviews</span></div>
+      <div class="card stat"><b id="stAvg">–</b><span>Avg rating (loaded)</span></div>
+      <div class="card stat"><b id="stSync" style="font-size:18px">–</b><span>Last auto-sync</span></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h2>Quick actions</h2>
+        <p class="sub">Run things now instead of waiting for the schedule.</p>
+        <div class="row">
+          <button class="btn pri" id="syncBtn">⟳ Sync reviews now</button>
+          <button class="btn" id="checkBtn">🩺 Check connections</button>
+          <button class="btn" data-goto="posts">✍️ New post</button>
+        </div>
+        <div id="checkOut" class="res-block"></div>
+        <h3 style="margin-top:18px">Automation schedule (IST)</h3>
+        <ul class="list">
+          <li><time>Every 6 h</time><div>Review auto-pilot: 4★–5★ auto-reply · 1★–3★ held + alert</div></li>
+          <li><time>Mon 10 AM</time><div>Treatment Awareness post (rotating service keyword)</div></li>
+          <li><time>Thu 10 AM</time><div>Patient Tips post</div></li>
+          <li><time>Sat 6 PM</time><div>Free Sunday Medical &amp; Assessment Camp event post</div></li>
+        </ul>
+        <p class="sub" style="margin-top:8px" id="nextRuns"></p>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Activity</h2><span class="spacer"></span><button class="btn sm ghost" id="refreshAct">Refresh</button></div>
+        <ul class="list" id="activityList"><li class="empty">Loading…</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section data-panel="reviews" class="hidden">
+    <div class="grid g3">
+      <div class="card">
+        <h2>Review Auto-Pilot</h2>
+        <p class="sub">Runs every 6 hours on Netlify.</p>
+        <label class="switch"><input type="checkbox" id="autoReplyToggle" checked /><i></i><span>Auto-reply <b>4★ &amp; 5★</b> only</span></label>
+        <div class="res-item" style="margin-top:8px">🛡️ <b>Safety rule:</b> 1★, 2★ &amp; 3★ reviews are <b>always</b> held for your approval — never auto-published.</div>
+        <label class="f" for="toneSel">Reply tone &amp; language</label>
+        <select class="t" id="toneSel">
+          <option value="english">Professional English</option>
+          <option value="hinglish">Warm Hinglish</option>
+          <option value="hindi">Hindi (हिंदी)</option>
+        </select>
+        <button class="btn pri" style="margin-top:12px" id="saveAutoBtn">Save auto-pilot settings</button>
+      </div>
+      <div class="card" style="grid-column:span 2">
+        <div class="row">
+          <h2>Reviews</h2><span class="spacer"></span>
+          <div class="seg" id="revFilter">
+            <button data-f="pending" class="on">Pending approval</button>
+            <button data-f="unanswered">Unanswered</button>
+            <button data-f="all">All</button>
+          </div>
+          <button class="btn sm" id="reloadRev">⟳</button>
+        </div>
+        <div id="revList"><div class="empty">Loading reviews…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POSTS ===== -->
+  <section data-panel="posts" class="hidden">
+    <div class="grid g2">
+      <div class="card">
+        <h2>AI Post Scheduler</h2>
+        <p class="sub">Generate a keyword-optimised Google update for <b id="postBranchLbl">All Branches</b>.</p>
+        <label class="f">Post type</label>
+        <div class="row" id="postTypes">
+          <span class="chip on" data-t="awareness">🩺 Treatment Awareness</span>
+          <span class="chip" data-t="tips">💡 Patient Tips</span>
+          <span class="chip" data-t="festival">🎉 Festival</span>
+          <span class="chip" data-t="camp">🏥 Sunday Free Camp</span>
+        </div>
+        <div id="festivalWrap" class="hidden">
+          <label class="f" for="festivalIn">Festival name</label>
+          <input class="t" id="festivalIn" placeholder="e.g. Holi, Eid ul-Fitr, Diwali, Christmas, Republic Day" />
+        </div>
+        <label class="f">Target keywords <span class="count">(tap to select · first = primary)</span></label>
+        <div class="row" id="kwChips"></div>
+        <div class="row" style="margin-top:8px">
+          <input class="t" id="kwCustom" placeholder="Add custom keyword…" style="flex:1;min-width:160px" />
+          <button class="btn sm" id="kwAdd">Add</button>
+        </div>
+        <label class="f" for="postLang">Language</label>
+        <select class="t" id="postLang">
+          <option value="english">English</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="hindi">Hindi (हिंदी)</option>
+        </select>
+        <div class="row" style="margin-top:14px">
+          <button class="btn pri" id="genPostBtn">✨ Generate post</button>
+        </div>
+        <p class="sub" style="margin-top:12px">Google rejects posts with phone numbers or links — the AI leaves them out and a <b>Call now</b> button is attached automatically.</p>
+      </div>
+
+      <div class="card">
+        <div class="row"><h2>Preview</h2><span class="spacer"></span><span class="count" id="postCount"></span></div>
+        <div id="postPreview"><div class="empty">Your generated post will appear here.</div></div>
+        <div id="postEditWrap" class="hidden">
+          <label class="f" for="postTitle">Title / event name (max 58)</label>
+          <input class="t" id="postTitle" maxlength="58" />
+          <label class="f" for="postBody">Post text (max 1,500)</label>
+          <textarea class="t" id="postBody" style="min-height:200px" maxlength="1500"></textarea>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="regenBtn">↻ Regenerate</button>
+            <button class="btn" id="copyPostBtn">📋 Copy</button>
+            <span class="spacer"></span>
+            <button class="btn pri" id="publishPostBtn">🚀 Publish</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card">
+        <h2>Upcoming automatic posts</h2>
+        <ul class="list" id="upcomingList"></ul>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Post history</h2><span class="spacer"></span><button class="btn sm ghost" id="refreshPosts">Refresh</button></div>
+        <ul class="list" id="postHistory"><li class="empty">No posts yet.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SEO ===== -->
+  <section data-panel="seo" class="hidden">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Competitor Keyword Gap</h2>
+        <p class="sub">Paste a competitor's GBP description, services list or categories. Gemini finds keywords &amp; categories PHYSIORehab Center is missing.</p>
+        <textarea class="t" id="gapIn" style="min-height:180px" placeholder="Paste competitor's Google Business Profile description / services here…"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn pri" id="gapBtn">🔍 Find gaps</button><button class="btn ghost" id="gapClear">Clear</button></div>
+        <div id="gapOut"></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Local SEO Checklist</h2><span class="spacer"></span><span class="tag ok" id="chkScore">0%</span></div>
+        <p class="sub">Tick off as you complete each item for every branch.</p>
+        <ul class="list check" id="checklist"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section data-panel="settings" class="hidden">
+    <div class="grid g2">
+      <div class="card">
+        <h2>Mode</h2>
+        <label class="switch"><input type="checkbox" id="sandboxToggle" checked /><i></i><span><b>Sandbox / Preview Mode</b> — test with sample reviews; nothing is published to Google</span></label>
+        <p class="sub">Switch Sandbox OFF only after Google approves your Business Profile API access and all Google env vars are set.</p>
+
+        <h2 style="margin-top:18px">Scheduled posts</h2>
+        <label class="switch"><input type="checkbox" id="autoPostToggle" checked /><i></i><span>Mon &amp; Thu SEO posts</span></label>
+        <label class="switch"><input type="checkbox" id="campToggle" checked /><i></i><span>Saturday → Sunday Free Camp post</span></label>
+        <div class="grid g2">
+          <div><label class="f" for="campStart">Camp starts</label><input class="t" type="time" id="campStart" value="10:00" /></div>
+          <div><label class="f" for="campEnd">Camp ends</label><input class="t" type="time" id="campEnd" value="14:00" /></div>
+        </div>
+        <label class="f">Post to branches</label>
+        <div class="row" id="postBranchChips"></div>
+        <label class="f">Camp at branches</label>
+        <div class="row" id="campBranchChips"></div>
+        <label class="f" for="schedLang">Scheduled post language</label>
+        <select class="t" id="schedLang">
+          <option value="english">English</option>
+          <option value="hinglish">Hinglish</option>
+          <option value="hindi">Hindi (हिंदी)</option>
+        </select>
+        <div class="row" style="margin-top:14px"><button class="btn pri" id="saveSchedBtn">Save settings</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Connection status</h2>
+        <div class="kv" id="envKv"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="deepCheckBtn">🩺 Test Google &amp; Gemini</button>
+          <button class="btn" id="discoverBtn">🔎 Find my account &amp; location IDs</button>
+        </div>
+        <div id="discoverOut" class="res-block"></div>
+        <h2 style="margin-top:18px">Clinic</h2>
+        <div class="kv">
+          <span>Doctor</span><span>Dr. Shoaib Rana (BPT, MPT Ortho) · Reg. BPT/2623</span>
+          <span>Phone</span><span>+91 78180 03432</span>
+          <span>Timings</span><span>Mon–Sun, 9:00 AM – 10:00 PM</span>
+        </div>
+        <div class="row" style="margin-top:16px"><button class="btn danger" id="logoutBtn">🔒 Lock dashboard</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bottom-nav" id="bottomNav">
+  <button data-tab="overview" class="on"><span>🏠</span>Home</button>
+  <button data-tab="reviews"><span>⭐</span>Reviews</button>
+  <button data-tab="posts"><span>✍️</span>Posts</button>
+  <button data-tab="seo"><span>🔍</span>SEO</button>
+  <button data-tab="settings"><span>⚙️</span>Settings</button>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------------- constants ---------------- */
+  const WA_NUMBER = "917818003432";
+  const BRANCHES = {
+    pillokhri: "Pillokhri Road",
+    pallavpuram: "Pallavpuram",
+    saket: "Saket",
+  };
+  const KEYWORDS = [
+    "Physiotherapist in Meerut", "Chiropractor in Meerut", "Slip Disc Treatment", "Sciatica",
+    "Cervical Spondylosis", "Frozen Shoulder", "Knee Pain", "Sports Rehab", "Dry Needling",
+    "Cupping / Hijama", "IASTM", "TMR", "Home Physiotherapy Meerut",
+  ];
+  const CHECKLIST = [
+    "Primary category set to “Physiotherapist” on all 3 branch profiles",
+    "Secondary categories added (Physical therapy clinic, Chiropractor, Sports medicine clinic, Rehabilitation center)",
+    "Exact same Name, Address, Phone (NAP) on Google, website, Justdial, Practo & Facebook",
+    "Business description uses main keywords naturally (≤750 characters)",
+    "All services listed with short descriptions (Slip Disc, Sciatica, Dry Needling, Hijama, IASTM…)",
+    "Hours set to Mon–Sun 9 AM–10 PM + special hours for festivals",
+    "10+ real photos per branch: exterior, reception, treatment rooms, team, equipment",
+    "Exterior photo shows the signboard so patients find the clinic (Pillokhri, Pallavpuram, Saket)",
+    "Q&A section seeded with 5 common questions (fees, home visit, timings, parking, camp)",
+    "Booking / WhatsApp link added in profile",
+    "Posting at least twice a week (handled by Auto-Pilot)",
+    "Replying to every review within 24–48 hours (handled by Auto-Pilot)",
+    "Asking every happy patient for a review (QR code at reception)",
+    "Each branch has its own landing page on the website linked from its profile",
+    "Website has LocalBusiness / Physiotherapy schema with each branch address",
+  ];
+
+  /* ---------------- state ---------------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("pr_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("pr_" + k, JSON.stringify(v)); } catch {} },
+  };
+  const state = {
+    pin: (() => { try { return sessionStorage.getItem("pr_pin") || ""; } catch { return ""; } })(),
+    branch: store.get("branch", "all"),
+    tab: "overview",
+    settings: null,
+    live: false,
+    gbpConfigured: false,
+    reviews: [],
+    revFilter: "pending",
+    postType: "awareness",
+    keywords: new Set(["Physiotherapist in Meerut"]),
+    customKeywords: store.get("customKw", []),
+    post: null,
+  };
+
+  /* ---------------- helpers ---------------- */
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function toast(msg, err = false) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.className = err ? "show err" : "show";
+    clearTimeout(t._h);
+    t._h = setTimeout(() => (t.className = ""), 3200);
+  }
+  function timeAgo(iso) {
+    if (!iso) return "never";
+    const s = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    return Math.floor(s / 86400) + " d ago";
+  }
+  function fmtTime(iso) {
+    try { return new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); }
+    catch { return ""; }
+  }
+  const starsHtml = (n) => `<span class="stars">${"★".repeat(n)}<span class="off">${"★".repeat(5 - n)}</span></span>`;
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    toast("Copied to clipboard");
+  }
+  async function busy(btn, fn) {
+    if (!btn) return fn();
+    const old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Working…';
+    try { return await fn(); }
+    finally { btn.disabled = false; btn.innerHTML = old; }
+  }
+
+  async function api(action, payload = {}) {
+    let res;
+    try {
+      res = await fetch("/api/action", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-dashboard-pin": state.pin },
+        body: JSON.stringify({ action, ...payload }),
+      });
+    } catch {
+      throw new Error("Network error — check your connection.");
+    }
+    const data = await res.json().catch(() => ({ error: `Server returned ${res.status}` }));
+    if (res.status === 401) { lock("Session expired or wrong PIN."); throw new Error("Invalid PIN"); }
+    if (!res.ok || data.error) throw new Error(data.error || `Error ${res.status}`);
+    return data;
+  }
+
+  /* ---------------- lock ---------------- */
+  function lock(msg = "") {
+    state.pin = "";
+    try { sessionStorage.removeItem("pr_pin"); } catch {}
+    $("#app").classList.add("hidden");
+    $("#lock").classList.remove("hidden");
+    $("#lockErr").textContent = msg;
+    $("#pinInput").value = "";
+    setTimeout(() => $("#pinInput").focus(), 50);
+  }
+  $("#lockForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    state.pin = $("#pinInput").value.trim();
+    $("#lockErr").textContent = "";
+    await busy($("#unlockBtn"), async () => {
+      try {
+        await api("verify-pin");
+        try { sessionStorage.setItem("pr_pin", state.pin); } catch {}
+        unlock();
+      } catch (err) {
+        $("#lockErr").textContent = err.message === "Invalid PIN" ? "Wrong PIN. Try again." : err.message;
+      }
+    });
+  });
+  function unlock() {
+    $("#lock").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    boot();
+  }
+
+  /* ---------------- navigation ---------------- */
+  function setTab(tab) {
+    state.tab = tab;
+    $$("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== tab));
+    $$("#tabs button, #bottomNav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    if (tab === "reviews") loadReviews();
+    if (tab === "posts") { renderUpcoming(); loadActivity(); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $$("#tabs button, #bottomNav button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  $$("[data-goto]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.goto)));
+
+  function setBranch(b) {
+    state.branch = b;
+    store.set("branch", b);
+    $$("#branchSeg button").forEach((x) => x.classList.toggle("on", x.dataset.b === b));
+    $("#postBranchLbl").textContent = b === "all" ? "All Branches" : BRANCHES[b];
+    if (state.tab === "reviews" || state.tab === "overview") loadReviews();
+  }
+  $$("#branchSeg button").forEach((x) => x.addEventListener("click", () => setBranch(x.dataset.b)));
+
+  /* ---------------- mode ---------------- */
+  function renderMode() {
+    const live = state.live;
+    $("#modePill").classList.toggle("live", live);
+    $("#modeLabel").textContent = live ? "Live" : "Sandbox";
+    const banner = $("#modeBanner");
+    banner.classList.toggle("live", live);
+    if (live) {
+      banner.innerHTML = "🟢 <b>Live mode</b> — replies and posts are published to your Google Business Profiles. 1★–3★ replies still need your approval.";
+    } else if (!state.gbpConfigured) {
+      banner.innerHTML = "🧪 <b>Sandbox / Preview mode</b> — using sample reviews. Gemini drafts are real; nothing is published. Google API env vars are not fully set yet (see Settings).";
+    } else {
+      banner.innerHTML = "🧪 <b>Sandbox / Preview mode</b> — Google is connected but automation is paused. Switch to Live in Settings when ready.";
+    }
+    $("#sandboxToggle").checked = !live;
+    $("#publishPostBtn").textContent = live ? "🚀 Publish to Google" : "💾 Save (Sandbox)";
+  }
+  $("#modePill").addEventListener("click", () => setTab("settings"));
+
+  async function toggleSandbox(wantSandbox) {
+    if (!wantSandbox && !confirm("Switch to LIVE mode?\n\n• 4★–5★ reviews will be auto-replied every 6 hours\n• Scheduled posts will be published\n• 1★–3★ replies still need your approval")) {
+      $("#sandboxToggle").checked = true;
+      return;
+    }
+    try {
+      const d = await api("save-settings", { settings: { sandboxMode: wantSandbox } });
+      state.settings = d.settings; state.live = d.live;
+      renderMode(); loadReviews(); loadActivity();
+      toast(wantSandbox ? "Sandbox mode ON" : "Live mode ON");
+    } catch (e) {
+      $("#sandboxToggle").checked = true;
+      toast(e.message, true);
+    }
+  }
+  $("#sandboxToggle").addEventListener("change", (e) => toggleSandbox(e.target.checked));
+
+  /* ---------------- status / boot ---------------- */
+  async function loadStatus(deep = false) {
+    const d = await api("status", { deep });
+    state.settings = d.settings;
+    state.live = d.live;
+    state.gbpConfigured = d.gbpConfigured;
+    renderMode();
+    applySettingsToForm();
+    renderEnv(d);
+    $("#stSync").textContent = timeAgo(d.meta?.lastSync);
+    return d;
+  }
+
+  function renderEnv(d) {
+    const rows = Object.entries(d.env).map(([k, v]) => {
+      const optional = ["GEMINI_MODEL", "ALERT_WEBHOOK_URL", "WHATSAPP_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "ALERT_WHATSAPP_TO", "POST_IMAGE_URL"].includes(k);
+      const tag = v ? '<span class="tag ok">set</span>' : optional ? '<span class="tag">optional</span>' : '<span class="tag bad">missing</span>';
+      return `<span>${esc(k)}</span><span>${tag}</span>`;
+    });
+    rows.push(`<span>Gemini model</span><span>${esc(d.model)}</span>`);
+    const bm = Object.entries(d.branchMap || {}).map(([b, id]) => `${esc(BRANCHES[b] || b)} ${esc(id)}`).join(" · ") || "—";
+    rows.push(`<span>Branches mapped</span><span>${bm}</span>`);
+    if (d.paused) rows.push(`<span>Automation</span><span class="tag warn">AUTOMATION_PAUSED</span>`);
+    $("#envKv").innerHTML = rows.join("");
+  }
+
+  async function boot() {
+    renderKeywordChips();
+    renderChecklist();
+    renderBranchChips();
+    renderUpcoming();
+    setBranch(state.branch);
+    try { await loadStatus(); } catch (e) { toast(e.message, true); }
+    loadReviews();
+    loadActivity();
+  }
+
+  /* ---------------- connection checks ---------------- */
+  async function deepCheck(btn, outEl) {
+    await busy(btn, async () => {
+      try {
+        const d = await loadStatus(true);
+        const line = (label, r) => `<div class="res-item">${r?.ok ? "✅" : "⚠️"} <b>${label}:</b> ${esc(r?.msg || "—")}</div>`;
+        outEl.innerHTML = line("Google OAuth", d.google) + line("Gemini", d.gemini) +
+          `<div class="res-item">${d.gbpConfigured ? "✅" : "⚠️"} <b>GBP IDs:</b> ${d.gbpConfigured ? "account + locations set" : "GBP_ACCOUNT_ID / GBP_LOCATION_IDS missing"}</div>`;
+      } catch (e) { outEl.innerHTML = `<div class="res-item">⚠️ ${esc(e.message)}</div>`; }
+    });
+  }
+  $("#checkBtn").addEventListener("click", (e) => deepCheck(e.currentTarget, $("#checkOut")));
+  $("#deepCheckBtn").addEventListener("click", (e) => deepCheck(e.currentTarget, $("#discoverOut")));
+
+  $("#discoverBtn").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    const out = $("#discoverOut");
+    try {
+      const d = await api("discover");
+      if (!d.accounts.length) { out.innerHTML = '<div class="res-item">No accounts visible for this Google login.</div>'; return; }
+      out.innerHTML = d.accounts.map((a) => `
+        <div class="res-item"><b>${esc(a.accountName || a.name)}</b> <span class="tag">${esc(a.type || "")}</span><br>
+        GBP_ACCOUNT_ID = <code>${esc(a.name.replace("accounts/", ""))}</code>
+        ${a.error ? `<br><span style="color:var(--red)">${esc(a.error)}</span>` : ""}
+        ${(a.locations || []).map((l) => `<br>📍 ${esc(l.title)} — <code>${esc(l.id)}</code><br><small style="color:var(--muted)">${esc(l.address)}</small>`).join("")}
+        </div>`).join("") +
+        '<div class="res-item">Put them in Netlify as e.g. <code>GBP_LOCATION_IDS = pillokhri:111,pallavpuram:222,saket:333</code>, then redeploy.</div>';
+    } catch (err) { out.innerHTML = `<div class="res-item">⚠️ ${esc(err.message)}</div>`; }
+  }));
+
+  $("#syncBtn").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    try {
+      const d = await api("sync-now");
+      const r = d.result;
+      if (r.skipped) toast(r.reason || "Skipped");
+      else toast(`Synced: ${r.autoReplied} auto-replied · ${r.newlyHeld} newly held${r.deferred ? ` · ${r.deferred} left for next run` : ""}`);
+      loadReviews(); loadActivity(); loadStatus().catch(() => {});
+    } catch (err) { toast(err.message, true); }
+  }));
+
+  /* ---------------- activity ---------------- */
+  async function loadActivity() {
+    try {
+      const d = await api("activity");
+      const icons = { published: "✅", preview: "🧪", pending: "⏳", error: "⚠️", skipped: "⏭️", ok: "•" };
+      $("#activityList").innerHTML = d.activity.length
+        ? d.activity.slice(0, 25).map((a) => `<li><time>${esc(fmtTime(a.at))}</time><div>${icons[a.status] || "•"} ${esc(a.msg)}</div></li>`).join("")
+        : '<li class="empty">No activity yet. Try “Sync reviews now”.</li>';
+      $("#postHistory").innerHTML = d.posts.length
+        ? d.posts.map((p, i) => `<li><time>${esc(fmtTime(p.at))}</time><div style="flex:1">
+            <span class="tag ${p.status === "published" ? "ok" : p.status === "error" ? "bad" : "warn"}">${esc(p.status)}</span>
+            <span class="tag">${esc(p.typeLabel || p.type)}</span> <span class="tag">${esc(p.branch === "all" ? "All" : BRANCHES[p.branch] || p.branch)}</span><br>
+            <b>${esc(p.title)}</b><br><span style="color:var(--muted)">${esc((p.summary || "").slice(0, 120))}…</span><br>
+            <button class="btn sm" data-copy-post="${i}" style="margin-top:6px">📋 Copy</button></div></li>`).join("")
+        : '<li class="empty">No posts yet.</li>';
+      $$("[data-copy-post]").forEach((b) => b.addEventListener("click", () => {
+        const p = d.posts[Number(b.dataset.copyPost)];
+        copyText(`${p.title}\n\n${p.summary}`);
+      }));
+      setPendingCount(d.pendingCount);
+    } catch (e) { /* shown elsewhere */ }
+  }
+  $("#refreshAct").addEventListener("click", loadActivity);
+  $("#refreshPosts").addEventListener("click", loadActivity);
+
+  /* ---------------- reviews ---------------- */
+  function setPendingCount(n) {
+    $("#pendBadge1").textContent = n;
+  }
+
+  async function loadReviews() {
+    const list = $("#revList");
+    if (state.tab === "reviews") list.innerHTML = '<div class="empty"><span class="spin"></span> Loading reviews…</div>';
+    try {
+      const d = await api("list-reviews", { branch: state.branch });
+      state.reviews = d.reviews;
+      if (d.errors?.length) toast(d.errors[0], true);
+      renderReviews();
+      renderStats();
+    } catch (e) {
+      list.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`;
+    }
+  }
+  $("#reloadRev").addEventListener("click", loadReviews);
+
+  function renderStats() {
+    const rs = state.reviews;
+    const unanswered = rs.filter((r) => !r.replied);
+    const pending = unanswered.filter((r) => r.needsApproval);
+    $("#stPending").textContent = pending.length;
+    $("#stUnanswered").textContent = unanswered.length;
+    const rated = rs.filter((r) => r.stars);
+    $("#stAvg").textContent = rated.length ? (rated.reduce((a, r) => a + r.stars, 0) / rated.length).toFixed(1) + " ★" : "–";
+    setPendingCount(pending.length);
+  }
+
+  $$("#revFilter button").forEach((b) => b.addEventListener("click", () => {
+    state.revFilter = b.dataset.f;
+    $$("#revFilter button").forEach((x) => x.classList.toggle("on", x === b));
+    renderReviews();
+  }));
+
+  function renderReviews() {
+    const f = state.revFilter;
+    let rs = state.reviews;
+    if (f === "pending") rs = rs.filter((r) => !r.replied && r.needsApproval);
+    if (f === "unanswered") rs = rs.filter((r) => !r.replied);
+    const list = $("#revList");
+    if (!rs.length) {
+      list.innerHTML = `<div class="empty">${f === "pending" ? "🎉 Nothing waiting for approval." : "No reviews to show."}</div>`;
+      return;
+    }
+    list.innerHTML = rs.map((r) => {
+      const low = r.stars <= 3;
+      const status = r.replied ? '<span class="tag ok">replied</span>'
+        : r.needsApproval ? `<span class="tag warn">${low ? "held · needs approval" : "manual (auto-reply off)"}</span>`
+        : '<span class="tag">will auto-reply</span>';
+      return `<div class="review ${low ? "low" : ""}" data-id="${esc(r.id)}">
+        <div class="row">${starsHtml(r.stars)} <b>${esc(r.author)}</b>
+          <span class="tag">${esc(BRANCHES[r.branch] || r.branch)}</span> ${status}
+          <span class="spacer"></span><span class="count">${esc(timeAgo(r.createTime))}</span></div>
+        <div class="rtext">${r.text ? esc(r.text) : '<i style="color:var(--muted)">(rating only — no text)</i>'}</div>
+        ${r.replied
+          ? `<div class="replied">↪ ${esc(r.replyText)}</div>`
+          : `<textarea class="t draft" placeholder="AI draft will appear here — edit freely before approving.">${esc(r.draft || "")}</textarea>
+             <div class="row" style="margin-top:8px">
+               <button class="btn sm" data-act="gen">✨ ${r.draft ? "Regenerate" : "AI draft"}</button>
+               <button class="btn sm" data-act="copy">📋 Copy</button>
+               ${low ? '<button class="btn sm wa" data-act="wa">🟢 Alert on WhatsApp</button>' : ""}
+               <span class="spacer"></span>
+               <button class="btn sm ghost" data-act="dismiss" title="Remove from queue">Dismiss</button>
+               <button class="btn sm pri" data-act="publish">✓ Approve &amp; publish</button>
+             </div>`}
+      </div>`;
+    }).join("");
+  }
+
+  $("#revList").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const card = btn.closest(".review");
+    const r = state.reviews.find((x) => x.id === card.dataset.id);
+    if (!r) return;
+    const ta = $(".draft", card);
+    const act = btn.dataset.act;
+
+    if (act === "gen") {
+      await busy(btn, async () => {
+        try {
+          const d = await api("generate-reply", { review: r, tone: $("#toneSel").value });
+          r.draft = d.reply; ta.value = d.reply;
+          toast("AI draft ready — review & approve");
+        } catch (err) { toast(err.message, true); }
+      });
+    } else if (act === "copy") {
+      if (!ta.value.trim()) return toast("Generate a draft first", true);
+      copyText(ta.value);
+    } else if (act === "wa") {
+      const msg = `⚠️ PHYSIORehab Center — ${r.stars}★ review needs attention\nBranch: ${BRANCHES[r.branch] || r.branch}\nReviewer: ${r.author}\n"${(r.text || "rating only").slice(0, 400)}"` +
+        (ta.value.trim() ? `\n\nSuggested reply:\n${ta.value.trim()}` : "");
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    } else if (act === "dismiss") {
+      if (!confirm("Remove this review from the queue without replying?")) return;
+      try { await api("dismiss-pending", { reviewId: r.id }); r.needsApproval = false; r.replied = false; state.reviews = state.reviews.filter((x) => x !== r); renderReviews(); renderStats(); }
+      catch (err) { toast(err.message, true); }
+    } else if (act === "publish") {
+      const comment = ta.value.trim();
+      if (comment.length < 5) return toast("Write or generate a reply first", true);
+      if (state.live && !confirm(`Publish this reply publicly on Google for ${r.author}'s ${r.stars}★ review?`)) return;
+      await busy(btn, async () => {
+        try {
+          const d = await api("publish-reply", { branch: r.branch, reviewId: r.id, comment });
+          r.replied = true; r.replyText = comment;
+          renderReviews(); renderStats(); loadActivity();
+          toast(d.msg || "Published");
+        } catch (err) { toast(err.message, true); }
+      });
+    }
+  });
+
+  $("#saveAutoBtn").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    try {
+      const d = await api("save-settings", { settings: { autoReplyEnabled: $("#autoReplyToggle").checked, tone: $("#toneSel").value } });
+      state.settings = d.settings;
+      toast("Auto-pilot settings saved");
+      loadReviews();
+    } catch (err) { toast(err.message, true); }
+  }));
+
+  /* ---------------- settings form ---------------- */
+  function renderBranchChips() {
+    const mk = (wrap) => {
+      $(wrap).innerHTML = Object.entries(BRANCHES).map(([k, v]) => `<span class="chip on" data-k="${k}">${v}</span>`).join("");
+      $$(wrap + " .chip").forEach((c) => c.addEventListener("click", () => c.classList.toggle("on")));
+    };
+    mk("#postBranchChips"); mk("#campBranchChips");
+  }
+  function applySettingsToForm() {
+    const s = state.settings; if (!s) return;
+    $("#autoReplyToggle").checked = s.autoReplyEnabled;
+    $("#toneSel").value = s.tone;
+    $("#autoPostToggle").checked = s.autoPostEnabled;
+    $("#campToggle").checked = s.campEnabled;
+    $("#campStart").value = s.campStart;
+    $("#campEnd").value = s.campEnd;
+    $("#schedLang").value = s.postLanguage;
+    $("#postLang").value = s.postLanguage;
+    $$("#postBranchChips .chip").forEach((c) => c.classList.toggle("on", s.postBranches.includes(c.dataset.k)));
+    $$("#campBranchChips .chip").forEach((c) => c.classList.toggle("on", s.campBranches.includes(c.dataset.k)));
+  }
+  $("#saveSchedBtn").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    try {
+      const d = await api("save-settings", { settings: {
+        autoPostEnabled: $("#autoPostToggle").checked,
+        campEnabled: $("#campToggle").checked,
+        campStart: $("#campStart").value || "10:00",
+        campEnd: $("#campEnd").value || "14:00",
+        postLanguage: $("#schedLang").value,
+        postBranches: $$("#postBranchChips .chip.on").map((c) => c.dataset.k),
+        campBranches: $$("#campBranchChips .chip.on").map((c) => c.dataset.k),
+      } });
+      state.settings = d.settings;
+      toast("Settings saved");
+    } catch (err) { toast(err.message, true); }
+  }));
+  $("#logoutBtn").addEventListener("click", () => lock());
+
+  /* ---------------- posts ---------------- */
+  function renderKeywordChips() {
+    const all = [...KEYWORDS, ...state.customKeywords];
+    $("#kwChips").innerHTML = all.map((k) => `<span class="chip ${state.keywords.has(k) ? "on" : ""}" data-k="${esc(k)}">${esc(k)}</span>`).join("");
+    $$("#kwChips .chip").forEach((c) => c.addEventListener("click", () => {
+      const k = c.dataset.k;
+      if (state.keywords.has(k)) state.keywords.delete(k); else state.keywords.add(k);
+      c.classList.toggle("on");
+    }));
+  }
+  $("#kwAdd").addEventListener("click", () => {
+    const k = $("#kwCustom").value.trim().slice(0, 60);
+    if (!k) return;
+    if (!KEYWORDS.includes(k) && !state.customKeywords.includes(k)) { state.customKeywords.push(k); store.set("customKw", state.customKeywords); }
+    state.keywords.add(k);
+    $("#kwCustom").value = "";
+    renderKeywordChips();
+  });
+  $$("#postTypes .chip").forEach((c) => c.addEventListener("click", () => {
+    state.postType = c.dataset.t;
+    $$("#postTypes .chip").forEach((x) => x.classList.toggle("on", x === c));
+    $("#festivalWrap").classList.toggle("hidden", state.postType !== "festival");
+    if (state.postType === "camp") { state.keywords = new Set(["Physiotherapist in Meerut", "Home Physiotherapy Meerut"]); renderKeywordChips(); }
+  }));
+
+  async function generatePost(btn) {
+    await busy(btn, async () => {
+      try {
+        const d = await api("generate-post", {
+          type: state.postType,
+          branch: state.branch,
+          keywords: [...state.keywords],
+          festival: $("#festivalIn").value.trim(),
+          language: $("#postLang").value,
+        });
+        state.post = d.post;
+        $("#postTitle").value = d.post.title;
+        $("#postBody").value = d.post.summary;
+        $("#postEditWrap").classList.remove("hidden");
+        renderPostPreview();
+        toast("Post generated");
+      } catch (err) { toast(err.message, true); }
+    });
+  }
+  $("#genPostBtn").addEventListener("click", (e) => generatePost(e.currentTarget));
+  $("#regenBtn").addEventListener("click", (e) => generatePost(e.currentTarget));
+
+  function renderPostPreview() {
+    const p = state.post; if (!p) return;
+    const title = $("#postTitle").value, body = $("#postBody").value;
+    const n = body.length;
+    const c = $("#postCount");
+    c.textContent = `${n} / 1500`;
+    c.classList.toggle("over", n > 1500);
+    const ev = p.event ? `<div class="gev">📅 ${esc(p.event.dateStr)} · ${esc(p.event.start)}–${esc(p.event.end)}</div>` : "";
+    $("#postPreview").innerHTML = `<div class="gpost">
+      <div class="gh"><div class="logo">PR</div><div><b style="font-size:14px">PHYSIORehab Center</b><br><small style="color:#5f6368">${esc(p.branch === "all" ? "All branches" : BRANCHES[p.branch])} · ${esc(p.typeLabel)}</small></div></div>
+      ${ev}<p class="gt">${esc(title)}</p><div class="gs">${esc(body)}</div><span class="gcta">📞 Call now</span></div>
+      ${p.keywords_used?.length ? `<div class="row" style="margin-top:8px">${p.keywords_used.map((k) => `<span class="tag ok">${esc(k)}</span>`).join("")}</div>` : ""}`;
+  }
+  $("#postTitle").addEventListener("input", renderPostPreview);
+  $("#postBody").addEventListener("input", renderPostPreview);
+  $("#copyPostBtn").addEventListener("click", () => copyText(`${$("#postTitle").value}\n\n${$("#postBody").value}`));
+  $("#publishPostBtn").addEventListener("click", (e) => {
+    if (!state.post) return;
+    const target = state.branch === "all" ? "all 3 branches" : BRANCHES[state.branch];
+    if (state.live && !confirm(`Publish this post to ${target} on Google?`)) return;
+    busy(e.currentTarget, async () => {
+      try {
+        const post = { ...state.post, title: $("#postTitle").value.trim(), summary: $("#postBody").value.trim() };
+        const d = await api("publish-post", { post, branch: state.branch });
+        toast(d.msg || "Done");
+        loadActivity();
+      } catch (err) { toast(err.message, true); }
+    });
+  });
+
+  function nextIST(dow, hour, minute = 0) {
+    // returns next Date (absolute) when IST weekday/hour occurs
+    const now = new Date();
+    for (let i = 0; i < 8; i++) {
+      const utcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, hour, minute) - 330 * 60000;
+      const d = new Date(utcMs);
+      const istDow = new Date(utcMs + 330 * 60000).getUTCDay();
+      if (istDow === dow && d > now) return d;
+    }
+    return null;
+  }
+  function renderUpcoming() {
+    const items = [
+      { d: nextIST(1, 10), t: "Treatment Awareness", on: state.settings?.autoPostEnabled ?? true },
+      { d: nextIST(4, 10), t: "Patient Tips", on: state.settings?.autoPostEnabled ?? true },
+      { d: nextIST(6, 18), t: "Sunday Free Camp (event)", on: state.settings?.campEnabled ?? true },
+    ].filter((x) => x.d).sort((a, b) => a.d - b.d);
+    const fmt = (d) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    $("#upcomingList").innerHTML = items.map((x) => `<li><time>${esc(fmt(x.d))}</time><div>${esc(x.t)} ${x.on ? "" : '<span class="tag">off</span>'}</div></li>`).join("");
+    $("#nextRuns").textContent = items[0] ? `Next automatic post: ${fmt(items[0].d)} (${items[0].t}).` : "";
+  }
+
+  /* ---------------- SEO tools ---------------- */
+  $("#gapBtn").addEventListener("click", (e) => busy(e.currentTarget, async () => {
+    const out = $("#gapOut");
+    try {
+      const d = await api("keyword-gap", { text: $("#gapIn").value });
+      const r = d.result || {};
+      const pr = { high: "bad", medium: "warn", low: "" };
+      const sec = (title, arr, fn) => arr?.length ? `<h4>${title}</h4>${arr.map(fn).join("")}` : "";
+      out.innerHTML = `<div class="res-block">
+        ${sec("Missing keywords", r.missing_keywords, (k) => `<div class="res-item"><span class="tag ${pr[k.priority] || ""}">${esc(k.priority || "")}</span> <b>${esc(k.keyword)}</b><br><small style="color:var(--muted)">${esc(k.why)}</small></div>`)}
+        ${sec("Categories to add", r.missing_categories, (c) => `<div class="res-item"><b>${esc(c.category)}</b><br><small style="color:var(--muted)">${esc(c.why)}</small></div>`)}
+        ${sec("Services to list", r.missing_services, (s) => `<div class="res-item"><b>${esc(s.service)}</b><br><small style="color:var(--muted)">${esc(s.why)}</small></div>`)}
+        ${sec("What the competitor does well", r.competitor_strengths, (s) => `<div class="res-item">${esc(s)}</div>`)}
+        ${sec("Quick wins", r.quick_wins, (s) => `<div class="res-item">✅ ${esc(s)}</div>`)}
+        ${r.description_suggestion ? `<h4>Suggested business description <span class="count">(${r.description_suggestion.length}/750)</span></h4>
+          <div class="res-item" style="white-space:pre-wrap">${esc(r.description_suggestion)}</div>
+          <button class="btn sm" id="copyDesc">📋 Copy description</button>` : ""}
+      </div>`;
+      const cd = $("#copyDesc");
+      if (cd) cd.addEventListener("click", () => copyText(r.description_suggestion));
+    } catch (err) { out.innerHTML = `<div class="res-item">⚠️ ${esc(err.message)}</div>`; }
+  }));
+  $("#gapClear").addEventListener("click", () => { $("#gapIn").value = ""; $("#gapOut").innerHTML = ""; });
+
+  function renderChecklist() {
+    const done = store.get("checklist", {});
+    $("#checklist").innerHTML = CHECKLIST.map((t, i) => `<li><input type="checkbox" id="ck${i}" ${done[i] ? "checked" : ""}/><label for="ck${i}">${esc(t)}</label></li>`).join("");
+    const score = () => {
+      const n = CHECKLIST.filter((_, i) => done[i]).length;
+      $("#chkScore").textContent = Math.round((n / CHECKLIST.length) * 100) + "%";
+    };
+    $$("#checklist input").forEach((c, i) => c.addEventListener("change", () => { done[i] = c.checked; store.set("checklist", done); score(); }));
+    score();
+  }
+
+  /* ---------------- start ---------------- */
+  if (state.pin) {
+    api("verify-pin").then(unlock).catch(() => lock());
+  } else {
+    lock();
+  }
+})();
+</script>
+</body>
+</html>

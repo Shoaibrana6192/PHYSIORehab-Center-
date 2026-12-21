@@ -1,0 +1,42 @@
+# netlify.toml — PHYSIORehab Center GBP Auto-Pilot
+
+[build]
+  # Copy only the dashboard into the published folder, so README and function
+  # source code are never served as public static files.
+  command   = "mkdir -p dist && cp index.html dist/index.html"
+  publish   = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+
+# ---------------------------------------------------------------------------
+# Scheduled Functions (cron is ALWAYS in UTC — India is UTC+5:30)
+# Scheduled functions only run on your published production deploy.
+# ---------------------------------------------------------------------------
+
+# Every 6 hours: 05:30, 11:30, 17:30, 23:30 IST
+[functions."auto-reply"]
+  schedule = "0 */6 * * *"
+
+# 04:30 UTC = 10:00 AM IST (Mon & Thu SEO posts)
+# 12:30 UTC =  6:00 PM IST (Saturday → Sunday Free Camp post)
+# The function itself skips the non-matching firings.
+[functions."weekly-post"]
+  schedule = "30 4,12 * * 1,4,6"
+
+# ---------------------------------------------------------------------------
+# Security headers for the private dashboard
+# ---------------------------------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
